@@ -24,9 +24,23 @@ In Claude Code, use the same prompt with `/engineering-audit`. The audit default
 | [Verification Loop](skills/verification-loop/SKILL.md) | Run relevant checks, investigate misleading passes, and fix failures when requested. The default budget is three repair attempts across the task. | [10 · Type checking](https://www.youtube.com/watch?v=ij3yt5rBbyM&t=1081s), [11 · Verification](https://www.youtube.com/watch?v=ij3yt5rBbyM&t=1196s), [12 · Retry limits](https://www.youtube.com/watch?v=ij3yt5rBbyM&t=1321s) |
 | [Engineering Audit](skills/engineering-audit/SKILL.md) | Combine the four reviews into one assessment with evidence, priorities, and ways to verify the proposed fixes. | [All 12 practices](https://www.youtube.com/watch?v=ij3yt5rBbyM) |
 
+## What runs locally
+
+Use any skill on its own. For the full audit install all five. No external AI skills are needed. The instructions work without the optional utilities. For executable checks, use Python 3.10+ on macOS or Linux and inspect project commands before running them.
+
+| Tool | What it checks |
+| --- | --- |
+| [Preflight](skills/engineering-guardrails/SKILL.md) | Overlapping Git paths, protected destinations, static Python imports and structurally similar functions |
+| [Fault probe](skills/test-integrity/probe.md) | Whether an independently observed fault is detected between passing controls |
+| [Verification runner](skills/verification-loop/runner.md) | Explicit commands, output conditions, input fingerprints and a bounded repair budget |
+
+Run the tools only in a trusted environment. They do not provide a sandbox. Repair is opt-in. The audit supports quick, standard and deep reviews. A deep review requires explicit permission to execute checks.
+
+See the [design and baseline](docs/architecture.md), [validation guide](docs/validation.md), [release changes](CHANGELOG.md) and [credits](CREDITS.md).
+
 ## Install for your account
 
-On macOS or Linux, clone the repository to a permanent location. With GitHub CLI and access to the repository, run the following commands.
+On macOS or Linux, clone the repository to a permanent location. With GitHub CLI, run the following commands.
 
 ```sh
 gh repo clone Austin-Almighty/ai-engineering-skills
@@ -58,6 +72,12 @@ $engineering-guardrails Preflight a change to checkout. Find existing payment lo
 $spec-driven-development Draft acceptance criteria for retrying a payment after a timeout. Flag open decisions.
 $test-integrity In an isolated copy, check whether the existing tests catch a duplicate charge.
 $verification-loop Verify the change and repair in-scope failures with at most two attempts.
+```
+
+To run the repository’s regression checks from a local checkout:
+
+```sh
+python3 -B -m unittest discover -s tests -v
 ```
 
 These skills guide the coding assistant. Installing them does not enable Git hooks, enforce permissions, or run continuous integration. Review consequential changes and verify controls in the environment where they run.
