@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spec-Driven Development"
+  short_description: "Turn confirmed requirements into testable behavior"
+  default_prompt: "Use $spec-driven-development to derive acceptance criteria from the confirmed requirements, flag open decisions, and implement and verify the agreed behavior."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Guardrails"
+  short_description: "Audit agent access, code reuse and repository boundaries"
+  default_prompt: "Use $engineering-guardrails for a read-only preflight of my proposed change. Identify existing work, reusable code, protected paths and the permissions needed."

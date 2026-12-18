@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Audit"
+  short_description: "Assess 12 AI engineering practices and prioritize gaps"
+  default_prompt: "Use $engineering-audit for a read-only assessment of all 12 practices. Show evidence, rank risks, and identify the smallest fixes and how to verify them."

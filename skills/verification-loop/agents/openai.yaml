@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verification Loop"
+  short_description: "Run project checks and bound repair attempts with evidence"
+  default_prompt: "Use $verification-loop to verify this change, fix in-scope failures within three repair attempts, and report the final checks and gaps."

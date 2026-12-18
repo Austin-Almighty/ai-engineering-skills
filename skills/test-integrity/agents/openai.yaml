@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Integrity"
+  short_description: "Check which real defects a passing test suite would catch"
+  default_prompt: "Use $test-integrity to audit the tests for this change with isolated controlled faults and report any missed defects."
