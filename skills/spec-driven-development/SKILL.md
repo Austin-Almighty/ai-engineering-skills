@@ -1,49 +1,36 @@
 ---
 name: spec-driven-development
-description: Turn product decisions and requirements into acceptance criteria, public interfaces and executable tests. Use to draft a behavior spec, implement an agreed specification, align conflicting rules with code, or preserve a change through regeneration. Routine edits and general code reviews need no specification process.
+description: Turn decisions into a behavior spec, resolve conflicting requirements, or implement approved behavior with acceptance tests. Use for requirement traceability, shared operations and reproducible generation. A routine edit needs no separate spec.
 ---
 
 # Spec-driven development
 
-Keep one authoritative statement of each rule. Make it possible to trace a decision to an observable result and the check that protects it.
+**Draft** gives proposed criteria in the response unless a file is requested or required. **Review** compares decisions, tests, implementation and guidance without edits. **Implement** carries confirmed behavior through tests and code. An unambiguous implementation request needs no extra approval round.
 
-## Respect the requested deliverable
+## Determine authority
 
-- For **drafting**, give a concise specification with examples, open decisions and proposed checks. Keep it in the response unless a file is requested or required by project instructions.
-- For **review**, compare the specification, tests, implementation and guidance. Report discrepancies with evidence and leave files untouched.
-- For **implementation**, carry confirmed behavior through tests, code and verification. A clear request needs no extra approval round. Preserve local work and stay within the requested scope.
+Read the request, applicable instructions, glossary, accepted decisions and examples. Follow real callers and compatibility constraints. Use project terms. Classify consequential rules as confirmed, proposed, inferred, unresolved, conflicting or superseded. Check scope, dates and explicit replacement. A newer draft or current code alone cannot override an approved decision.
 
-## Resolve what governs
+When alternatives change outcomes, illustrate the smallest case that distinguishes them. Ask only for a needed decision. Continue independent work. Keep undecided policy out of binding tests and production defaults. Record new domain terms or decisions in the project’s existing location only when in scope.
 
-Read the request and applicable project instructions, glossary, accepted decisions and relevant examples. Inspect existing callers and tests for compatibility. Use the project’s terms. Identify who can perform the operation, the starting state, the triggering event, the observable outcome and any forbidden side effects.
+## Connect rules to evidence
 
-Separate confirmed rules from proposals, inferred behavior and open questions. Cite the decision or source for consequential rules. Check scope, effective dates and explicit supersession before resolving contradictions. A newer draft, passing test or current implementation alone cannot establish policy.
+For several rules use one short table. For a small change a sentence suffices.
 
-When an ambiguity would change a consequential outcome, show the smallest example where the alternatives differ. Ask only for the missing decision if needed. Continue independent work. Keep unresolved policy out of binding tests and production defaults.
+| Decision and source | Observable example | Independent check | Evidence |
+| --- | --- | --- | --- |
+| Confirmed retry rule | A client repeats a request after the response is lost | Same returned identity and one recorded effect via the public interface | Proposed until exercised |
 
-## Define acceptance at the public interface
+Identify actor, prior state, action, expected result and forbidden effects. Include boundary neighbors, access denial, retries or ordering where they distinguish likely errors. Derive expectations from a worked example or authoritative rule. Mark manual acceptance pending with an observable procedure. Separate proposed, implemented and verified criteria.
 
-For each important rule, describe an input or starting state, an action, the exact expected result and what must remain unchanged. Choose cases that distinguish plausible mistakes. Include a success and a rejection where applicable. Add boundary neighbors, repeated requests, ordering, access or persistence checks only where relevant.
+## Build one behavior at a time
 
-For example, if a retry must have one effect, repeat the operation with the same key after the first response is lost. Check the returned identity and independently count stored effects. Two successful responses alone cannot prove the rule.
+1. Trace every entry point. Put shared sequencing and validation behind the smallest existing public operation. Preserve caller-specific authorization, signatures and failure behavior. Avoid unnecessary layers.
+2. Exercise one requirement through that interface. For changed behavior show the test fails for the intended reason when feasible. Implement the smallest fix, rerun it, then take the next case. Keep regression checks independent of implementation helpers.
+3. Check alternate callers, fixtures, types, configuration and relevant docs. Explain any changed expectation with the decision that justifies it. Review the final diff and run affected regressions.
 
-Trace each criterion to an existing or proposed check. Use a short table for several rules. Distinguish proposed, implemented and verified checks. For a requirement that needs human judgment, record an observable acceptance procedure and leave its result pending.
+For generated outputs, establish ownership from build instructions, markers and actual inputs. Ordinary AI-assisted code remains editable. Fix the authoritative schema, template or generator. Protect local edits, inspect the command, regenerate and test the consumed result. For deterministic builds compare two runs. If blocked, name stale outputs and avoid a temporary patch that regeneration would erase.
 
-## Implement the confirmed behavior
+When guidance cleanup is requested, trace each rule to its source. Consolidate repeats, preserve exceptions and approval boundaries, and replace enforceable prose with checks where authorized. Retain a short pointer to the source and verification procedure.
 
-1. Find the smallest existing operation that can own the rule. When several callers must perform the same sequence, put the ordering and validation behind one operation. Keep caller-specific permissions and error behavior intact. Avoid extra layers for a single simple rule.
-2. Test through a public interface with expected results derived independently from the requirement. For changed behavior, demonstrate the failing case before the fix when feasible. Check that the failure is for the intended reason.
-3. Make the smallest complete change. Trace affected callers, alternate entry points, fixtures, types and documentation. Preserve compatible behavior outside the decision. If an old test conflicts with a confirmed change, explain the source of the change and retain coverage of unaffected cases.
-4. Rerun the focused checks and relevant regressions. Verify that the tested path actually exercises the changed rule. Account for skipped, blocked and manual checks.
-
-### If output is regenerated
-
-Establish ownership from the build instructions, generation command, input files and output markers. Ordinary AI-assisted source remains editable. For reproducible generated files, change the authoritative schema, template, specification or generator and an independent regression test. Inspect the command and outputs before running it. Protect local edits and avoid unrelated rewrites. Regenerate using the project tool, inspect the diff and test the consumed result. For deterministic generation, confirm a second run introduces no further changes. If regeneration is blocked, identify what remains stale and avoid an output-only fix that would disappear.
-
-### If instructions have accumulated
-
-When guidance cleanup is in scope, check each affected rule against its source. Consolidate duplicates, flag contradictions and preserve exceptions, rationale and human approval boundaries. Move testable invariants into checks where authorized. Keep short pointers to the authoritative source and how to verify it. Report recommendations separately when edits are outside scope.
-
-## Handoff
-
-Summarize what changed or was proposed, which criteria have evidence, and what remains undecided or unverified. Link to relevant files and give actual verification results. Avoid duplicating the specification in a second document.
+Report the decisions, evidence and open issues once. Hand off existing results with the tested inputs, environment, command and skips. Never assume permission to commit or publish.
