@@ -7,16 +7,19 @@ description: Audit the 12 AI coding practices across a repository, change or wor
 
 Assess what would prevent or reveal a consequential mistake. Keep the audit independent of remediation.
 
-## Set the boundary
+## Choose depth
 
-- Cover all 12 practices by default. Honor a narrower request, staged review or requested report format. Record the target, revision or working snapshot, relevant local edits, environment and exclusions. Include relevant uncommitted work when auditing the working tree. Preserve it.
-- Default to static inspection. Read applicable instructions, decisions, code, tests, tooling and existing reports. Do not run project code in a static audit. Respect no-execution requests. Return findings in the response unless a report file is requested.
-- When the user requests live checks or controlled faults, inspect commands and setup first. Use isolated local copies of the selected snapshot and synthetic data. Keep the source workspace unchanged. Avoid credentials, external services, deployment and destructive operations. Skip unsafe checks and identify the missing evidence. Redact sensitive details.
-- Pick a consequential behavior and trace it from a confirmed requirement through real callers, side effects, assertions and the command that runs them. Sample additional paths in proportion to scope and risk. Name what was sampled.
+Cover the 12 practices unless the user narrows the scope. Respect staged review and requested formats. Record target, revision, local work, environment and exclusions. Keep the original untouched. Return the report in the response unless a file is requested.
+
+- **Quick** inspects configuration, instructions and available evidence. Prioritize high-consequence unknowns.
+- **Standard** (default) also traces a representative decision through callers, side effects, tests and release checks. Separate correctness against the specification from conformance to project standards. Check for wasted work, avoidable complexity and load risks on that path.
+- **Deep** also challenges completion claims. Compare original and current tests for lost assertions, narrower fixtures, skips and changed thresholds. Run checks or controlled faults only when requested. Use reviewed commands, disposable copies containing relevant edits and synthetic data. Skip unsafe operations and document the gap.
+
+Stay static in quick and standard reviews and whenever execution is disallowed. Never deploy, change permissions, run repairs or touch live data. Redact sensitive details.
 
 ## Coordinate the four reviews
 
-Consult the relevant companion SKILL.md files by name from the available skills or sibling directories. For a full audit use all four. Apply their review procedures within the audit boundary. Keep one evidence record per finding. Reuse results only when their scope and inputs match. If a companion is unavailable, use the questions below and disclose the limitation. Do not install tools, configure safeguards, repair defects or start retry loops as part of an audit.
+Use the relevant companion SKILL.md files from this suite, all four for a full audit. Consult each once in review mode. Never start a nested audit. If one is unavailable, disclose it and use the corresponding questions below. Record a shared cause once. Reuse a result only for matching inputs, environment and scope when independent validation is unnecessary.
 
 | Law | Review question | Companion and scope |
 | --- | --- | --- |
@@ -35,6 +38,8 @@ Consult the relevant companion SKILL.md files by name from the available skills 
 
 ## Judge the evidence
 
+For each claim label the strongest supported evidence. **Documented** means guidance exists. **Implemented** means the actual mechanism is present. **Executed** requires an observed result. **Challenged** requires a deliberate violation and records whether the control caught it. **Unverified** means no reliable evidence. Identify historical reports with dates and revisions and distinguish them from this run. A challenged control can still fail.
+
 - **Pass** requires direct evidence for the stated scope. Label source inspection, recorded evidence and checks run during this audit separately. Never infer runtime success from configuration alone.
 - **Partial** means a confirmed safeguard covers only part of the applicable scope. Name the uncovered part.
 - **Fail** requires a concrete counterexample, a demonstrated violation or a confirmed missing required control. A failing critical path outweighs passing examples for that rule.
@@ -47,4 +52,4 @@ Keep local and hosted findings separate. For example, a local command that swall
 
 ## Deliver one assessment
 
-Lead with the most consequential supported finding and what it affects. Provide a compact table with one row per requested law, status and specific evidence or gap. Cite paths and lines, commands with actual outcomes or dated reports tied to the snapshot. Group shared causes, rank by likely consequence and exposure, and give each priority finding a minimal correction and a concrete verification step. Close with scope limits and unresolved decisions. Avoid aggregate scores, duplicated findings and release approval claims.
+Lead with the most consequential supported finding and what it affects. Provide a compact table with one row per requested law, rating, evidence level and specific evidence or gap. Cite paths and lines, commands with actual outcomes or dated reports tied to the snapshot. Group shared causes, rank by likely consequence and exposure, and give each priority finding a minimal correction and a concrete verification step. Close with scope limits and unresolved decisions. Avoid aggregate scores, duplicated findings and release approval claims.
