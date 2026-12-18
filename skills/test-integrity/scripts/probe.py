@@ -49,7 +49,7 @@ def run(files, command, timeout):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument("target", type=Path)
     cli.add_argument("--include", action="append", default=[])
     for key in ("old", "new", "observe", "good", "bad", "test", "ran", "signal"):
@@ -78,7 +78,7 @@ def main():
         if exposed and ran and not skipped:
             if test.returncode == 0 and not failure:
                 status = "passed"
-            elif test.returncode == 1 and failure:
+            elif test.returncode == 1 and failure and "errors=" not in test.stdout:
                 status = "rejected"
         history.append(status)
         if len(history) == 1 and status != "passed":

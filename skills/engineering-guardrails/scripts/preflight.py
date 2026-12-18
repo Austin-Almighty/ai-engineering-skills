@@ -46,7 +46,7 @@ def imports(tree):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument("--target", action="append", default=[], help="prospective edit")
     cli.add_argument("--protect", action="append", default=[], help="protected file or directory")
     cli.add_argument("--python", action="append", default=[], help="file for syntax analysis")

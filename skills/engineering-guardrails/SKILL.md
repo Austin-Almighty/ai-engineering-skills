@@ -7,12 +7,14 @@ description: Audit coding-agent access, preflight a change for conflicts or dupl
 
 **Audit** identifies current protections and gaps. **Preflight** decides whether a particular change can proceed. Both are read-only. **Configure** changes only the safeguards requested. A separate implementation request can proceed within the resulting limits.
 
+Before inspecting Git status or diffs, check for configured filters, external diff drivers and monitors. They can run code. Skip execution in untrusted repositories.
+
 1. Find the applicable rules, project root, relevant packages and owner decisions. Record revision, branch, conflicts, staged, unstaged, untracked and ignored work at the destinations. Distinguish an unborn branch and a non-Git project. Inspect relevant diffs with external drivers and text conversion disabled. Preserve local edits and concurrent work. Avoid automatic commits, resets, switches and stashes.
 2. Trace the smallest complete change through actual callers, tests, exports and generated outputs. Search by behavior, domain synonyms and distinctive outputs. Check existing helpers for differences in validation, authorization, errors and side effects. Prefer reuse or a narrow extension. Similar syntax alone cannot establish equivalent behavior. Avoid sending code to external indexes.
 3. Map operations to required file, command, network and service access. Inspect scripts, lifecycle hooks and output locations without executing project code. Protect credentials and sensitive paths. Resolve symlinks, nested repositories and alternative write paths. If needed, isolate work with relevant local changes included. Block only the operation that cannot proceed safely.
 4. Compare documented dependency direction with actual imports, aliases and re-exports. Identify which controls block a write, which detect a violation later, and which are advisory. Check triggers, exclusions and failure propagation. Treat inaccessible runtime permissions as unverified.
 
-Git status can execute configured filters. Inspect them first and skip execution for untrusted repositories. For a trusted Git checkout, [preflight.py](scripts/preflight.py) checks explicit targets and optional Python syntax. From the project root, substitute the skill’s actual path and the project’s policy.
+For a trusted Git checkout, [preflight.py](scripts/preflight.py) checks explicit targets and optional Python syntax. From the project root, substitute the skill’s actual path and the project’s policy.
 
 ```sh
 python3 -I /path/to/engineering-guardrails/scripts/preflight.py --target app/order.py --protect ops

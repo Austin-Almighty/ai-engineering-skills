@@ -11,7 +11,10 @@ import sys
 
 
 def command(value):
-    argv = shlex.split(value)
+    try:
+        argv = shlex.split(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("invalid command quoting") from None
     if not argv or not argv[0]:
         raise argparse.ArgumentTypeError("empty command")
     return argv
@@ -44,7 +47,7 @@ def execute(argv, timeout, **env):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument("--check", action="append", required=True, type=command)
     cli.add_argument("--require", action="append", default=[], metavar="N=TEXT")
     cli.add_argument("--reject", action="append", default=[], metavar="N=TEXT")
@@ -80,6 +83,7 @@ def main():
             return 0
         if attempt == limit or code < 0:
             return 1
+        print(json.dumps(dict(starting_repair=attempt + 1, failed_check=i)), flush=True)
         rc, _ = execute(a.repair, a.timeout, FAILED_CHECK=str(i), REPAIR_ATTEMPT=str(attempt + 1))
         print(json.dumps(dict(repair=attempt + 1, exit=rc)), flush=True)
         if rc:

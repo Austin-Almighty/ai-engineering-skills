@@ -4,9 +4,13 @@ Use [verify.py](scripts/verify.py) from the target directory with Python 3.10+ o
 
 ```sh
 python3 -I /path/to/verification-loop/scripts/verify.py \
-  --check 'python3 -B -m unittest -v' --require '1=Ran 3 tests' --reject '1=skipped=' \
-  --check 'python3 -B policy.py' --input app.py --input test_app.py
+  --check 'python3 -B -X pycache_prefix=.fresh-cache -m unittest -v' --require '1=Ran 3 tests' --reject '1=skipped=' \
+  --check 'python3 -B -X pycache_prefix=.fresh-cache policy.py' \
+  --require '2=Policy checked' --reject '2=SECURITY:' \
+  --input app.py --input test_app.py --input policy.py
 ```
+
+Use a fresh checkout or an empty, previously unused cache directory. Python’s `-B` prevents writing cached bytecode but can still read it.
 
 Each check is one quoted command parsed into arguments without shell expansion. Use separate commands for each stage. Require or reject literal text by one-based stage number. Select markers for the actual runner. No marker means exit status only. Text matching cannot guarantee coverage or expose every hidden failure. The runner captures combined output in memory, emitting only stage results and optional hashes as JSON lines. Use the direct check separately for a redacted diagnostic when needed.
 

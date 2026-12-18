@@ -33,7 +33,7 @@ sys.exit(0 if Path(sys.argv[1]).exists() else 1)
 
     def test_shared_budget(self):
         log = self.verify(1, *self.checks, *self.fix, '--attempts', '1')
-        self.assertEqual([row.get('check') for row in log], [1, None, 1, 2])
+        self.assertEqual([row.get('check') for row in log if 'starting_repair' not in row], [1, None, 1, 2])
         self.assertFalse((self.root / '2').exists())
 
     def test_verify_only_and_success(self):
@@ -57,6 +57,16 @@ sys.exit(0 if Path(sys.argv[1]).exists() else 1)
         (self.root / 'green.py').write_text("print('changed')")
         b = self.verify(0, *args)[0]
         self.assertNotEqual(a['inputs'], b['inputs'])
+
+    def test_secret_and_abbreviation(self):
+        self.verify(2, *self.checks, '--rep', 'python3 fix.py')
+        self.verify(2, '--check', "python3 'sensitive demo")
+        self.assertFalse((self.root / '1').exists())
+
+    def test_timeout_records_attempt(self):
+        (self.root / "stuck.py").write_text("import time; time.sleep(10)")
+        log = self.verify(2, *self.checks, '--repair', 'python3 stuck.py', '--timeout', '1')
+        self.assertEqual(log[-1]['starting_repair'], 1)
 
     def test_abort(self):
         (self.root / 'bad.py').write_text("open('check.py','w').close()")

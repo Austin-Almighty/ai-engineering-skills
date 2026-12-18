@@ -13,7 +13,7 @@ Cover the 12 practices unless the user narrows the scope. Respect staged review 
 
 - **Quick** inspects configuration, instructions and available evidence. Prioritize high-consequence unknowns.
 - **Standard** (default) also traces a representative decision through callers, side effects, tests and release checks. Separate correctness against the specification from conformance to project standards. Check for wasted work, avoidable complexity and load risks on that path.
-- **Deep** also challenges completion claims. Compare original and current tests for lost assertions, narrower fixtures, skips and changed thresholds. Run checks or controlled faults only when requested. Use reviewed commands, disposable copies containing relevant edits and synthetic data. Skip unsafe operations and document the gap.
+- **Deep** also challenges completion claims. Compare original and current tests for lost assertions, narrower fixtures, skips and changed thresholds. Run checks or controlled faults only when requested. Explicit execution requests imply deep scope for those checks alone. Use reviewed commands, disposable copies containing relevant edits and synthetic data. Skip unsafe operations and document the gap.
 
 Stay static in quick and standard reviews and whenever execution is disallowed. Never deploy, change permissions, run repairs or touch live data. Redact sensitive details.
 
@@ -46,7 +46,7 @@ For each claim label the strongest supported evidence. **Documented** means guid
 - **Unverified** means evidence is missing, stale, inaccessible or inconclusive. Identify the smallest check that would settle it.
 - **N/A** requires a reason the practice does not apply. Keep unexamined items distinct from inapplicable ones.
 
-Distinguish an application defect, a gap in its tests and an unverified environment. A missed mutation alone establishes a test gap. For law 7, a proven escape on a critical path is a failure. For law 8, judge which confirmed requirements have independent checks. Missing the central outcome or a mandatory protection is a failure even when input checks pass. Use partial for gaps in secondary cases when the core outcome is enforced.
+Distinguish an application defect, a gap in its tests and an unverified environment. A demonstrably absent critical check can fail static review. Reserve “missed mutation” and “challenged” for actual trials. A missed mutation alone establishes a test gap. For law 7, a proven escape on a critical path is a failure. For law 8, judge which confirmed requirements have independent checks. Missing the central outcome or a mandatory protection is a failure even when input checks pass. Use partial for gaps in secondary cases when the core outcome is enforced.
 
 Keep local and hosted findings separate. For example, a local command that swallows errors fails even if hosted enforcement is unknown. Prefer current evidence over stale reports and explain discrepancies. Treat the laws as review criteria. Identify local policy violations separately from recommendations.
 
