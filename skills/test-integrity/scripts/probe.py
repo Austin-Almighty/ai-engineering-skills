@@ -3,7 +3,9 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
@@ -29,9 +31,21 @@ def run(files, command, timeout):
                 output.write(data)
         env = {"PATH": os.pathsep.join(p for p in os.get_exec_path() if os.path.isabs(p)),
                "HOME": folder, "TMPDIR": folder, "PYTHONDONTWRITEBYTECODE": "1"}
-        return subprocess.run(shlex.split(command), cwd=folder, env=env, timeout=timeout,
+        argv = shlex.split(command)
+        if not argv:
+            raise ValueError("empty command")
+        with subprocess.Popen(argv, cwd=folder, env=env, start_new_session=True,
                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+                              stderr=subprocess.STDOUT, encoding="utf-8", errors="replace") as process:
+            try:
+                output, _ = process.communicate(timeout=timeout)
+            except (subprocess.TimeoutExpired, KeyboardInterrupt):
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                raise
+            return subprocess.CompletedProcess(argv, process.returncode, output)
 
 
 def main():
@@ -42,7 +56,7 @@ def main():
         cli.add_argument("--" + key, required=True)
     cli.add_argument("--timeout", type=int, default=30)
     a = cli.parse_args()
-    if (not a.old or a.old == a.new or a.good.strip() == a.bad.strip() or a.timeout < 1
+    if (os.name != "posix" or not a.old or a.old == a.new or a.good.strip() == a.bad.strip() or a.timeout < 1
             or not all(v.strip() for v in (a.ran, a.signal, a.observe, a.test))):
         cli.error("require one change, distinct observations and nonempty test markers")
     original = snapshot([a.target, *a.include])
@@ -60,7 +74,8 @@ def main():
         ran = a.ran in test.stdout
         failure = a.signal in test.stdout
         status = "inconclusive"
-        if exposed and ran:
+        skipped = re.search(r"\b(?:skipped|expected failures)=[1-9]|\b[1-9]\d* skipped\b|\bRan 0 tests\b", test.stdout)
+        if exposed and ran and not skipped:
             if test.returncode == 0 and not failure:
                 status = "passed"
             elif test.returncode == 1 and failure:

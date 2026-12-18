@@ -1,43 +1,29 @@
 ---
 name: verification-loop
-description: Run a project’s relevant checks, investigate misleading passes, repair in-scope failures within a bounded retry budget when requested, and verify the final change. Use for a verification pass, a failing build or CI check that needs fixing and retesting, or setting up a repeatable verification command. For a test-quality audit or read-only code review, use the corresponding review workflow.
+description: Verify a change, investigate misleading passes or fix failing checks within a bounded budget. Use for a failing build, CI diagnostics or a repeatable verification command. Test-quality audits and static reviews have separate scopes.
 ---
 
 # Verification loop
 
-Make a claim about a specific version of the work. Show the checks that support it and the gaps that remain.
+**Verify** runs safe checks and reports results without editing source or configuration. **Repair** applies to requested fixes and in-scope implementation defects. **Configure** creates or changes a workflow only when requested. Honor no-execution reviews by inspecting the plan and marking checks unrun.
 
-## Choose the scope
+## Plan checks against the change
 
-- **Verify** runs safe checks and reports findings. A request to check alone leaves source and configuration untouched. Honor no-execution reviews by inspecting the plan and marking checks unrun.
-- **Repair** applies when the user requests fixes or verification is part of implementing a change. Preserve existing work and keep repairs within the task.
-- **Configure** applies when asked to create or change the verification workflow. Prefer one existing project entry point. Preserve original checks, make failures propagate, and test both a passing case and a controlled failure in isolation. Limit retries in any automation you add. Installing this skill creates no background job.
+- Identify the revision and local edits, affected callers and acceptance criteria. Inspect project guidance, runtime pins, scripts including lifecycle hooks, CI and write destinations. Preserve unrelated work. Use local tools and isolated synthetic data. Keep live writes, publishing, paid services and deployment outside scope without authorization.
+- Start with the quickest relevant diagnostic. For small changes stop after sufficient evidence. For consequential changes cover applicable lint and boundaries, static types and runtime validation, focused then wider behavior tests, integration, property or mutation checks and build. Check which files are included.
+- Inspect actual security stages for secrets, unsafe code and dependency advisories. Note scanner coverage and unavailable databases. Avoid outputting secrets. If a composite command is unsafe, run safe components and name the gap.
+- Inspect exit status, test counts, skips, stale outputs and wrappers that swallow failures. Attribute pre-existing failures only with a baseline. A required skipped check remains unverified.
 
-## Discover and run checks
+## Diagnose and bound repairs
 
-Identify affected packages, callers, revision and local edits. Read applicable instructions, runtime pins, lockfiles, test configuration, scripts and CI definitions. Identify required checks and meaningful acceptance criteria before editing. If scope is broad, start with the changed behavior and state the boundary.
+Default to three repair attempts across the entire task, or the user’s or project’s tighter limit. The initial diagnostic pass is free. One fix and its verification, or one deliberate retry of the same failure, consumes one attempt. Changing stages or starting a new process does not replenish it.
 
-Inspect what commands actually run, including lifecycle scripts, nested targets, write destinations, credentials and network use. Prefer installed tooling, noninteractive single runs and isolated synthetic data. Avoid destructive cleanup, live writes, publication, deployment or paid services without specific authorization. If a composite command is unsafe, run safe components individually and mark the rest blocked. Never blindly retry an operation that may already have produced an external effect.
+1. Record the command, observed failure and expected result. Minimize the reproducer. Distinguish product, test, environment and infrastructure causes. For intermittent failures capture inputs and timing. A passing rerun alone cannot establish a fix.
+2. State which observation would distinguish likely causes. Gather it using the least invasive diagnostic. Remove temporary instrumentation. Repair the root cause with a small change, retaining a regression case when permitted. Never relax assertions, types, security controls or acceptance criteria to get a pass.
+3. Rerun the affected checks. Widen to relevant regressions. Use new evidence before further repair. Stop on exhaustion, lack of a new basis, risk of data loss or uncertain external effects. Finish independent safe checks.
 
-Start with the fastest relevant diagnostic. Expand to the project’s required checks and affected regressions. Consider these where applicable:
-
-- Formatting in check mode, lint, import boundaries, type checking and compilation. Confirm the affected files are included. Use the project’s existing strictness and validate inputs at runtime where types cannot establish correctness.
-- Focused behavior checks, then unit, integration and end-to-end suites. For critical invariants consider existing property, fuzz and mutation tests within the task budget.
-- Existing security checks for exposed secrets, unsafe code and vulnerable dependencies. Identify what each scanner covers. An unavailable scanner or advisory database leaves a gap. Redact sensitive output.
-- Production build or package validation when relevant. Keep release actions separate.
-
-Check the exit status **and** the underlying results. Inspect wrappers for swallowed errors, pipelines that report only the last stage, filters, zero tests, skips, stale artifacts and unexpected warnings. A green wrapper cannot override a failed child. A skipped required case stays unverified. Distinguish pre-existing failures only with baseline evidence.
-
-## Bound repairs
-
-Use the user’s or project’s tighter limit. Otherwise allow **three repair attempts total per task**, shared across checks and failures. The initial diagnostic pass is free. One attempt is one evidence-based fix followed by verification, or one deliberate retry of an unchanged failure. A focused check and subsequent regression checks for the same fix belong to that attempt. Never reset the budget when the failing stage changes.
-
-1. Record the failing command, diagnostic and suspected cause. Distinguish product defects from test, environment and infrastructure failures. Reproduce narrowly when useful. A flaky rerun does not erase the initial failure.
-2. Repair the cause with the smallest justified change. For a bug, demonstrate a failing regression case and retain it when permitted. Never weaken assertions, type rules, security checks or acceptance criteria to get a pass.
-3. Rerun the failing check. If it passes, verify dependent checks and the wider relevant suite on the final state. Invalidate earlier results affected by later edits. If it fails, use new evidence to revise the diagnosis before another attempt.
-
-Stop repairs early if further attempts lack a new basis, exceed authorization or risk data loss. At the cap, stop editing and retrying. Finish independent safe checks and report the specific blocker, remaining changes and next diagnostic. Do not claim success on exhausted retries.
+Prefer an existing reliable project command. For reviewed local commands, [verify.py](runner.md) can enforce a shared limit within one invocation. When configuring a check, demonstrate success, a deliberate failure and recovery in isolation.
 
 ## Report
 
-Lead with the verified scope or unresolved failure. Give the starting revision when available, changes made, attempts used, commands and outcomes with test counts, skips and material warnings. Separate passed, failed, blocked and unrun checks. Note concurrent changes that affect confidence. Verify the final diff and preserve unrelated work. Successful local checks do not establish hosted CI or release readiness.
+Record scope, changes, attempts consumed, commands, counts, skips and material warnings. Separate passed, failed, blocked and unrun checks. Reuse evidence only when the relevant inputs including edits, toolchain, environment, configuration and criteria still match. Repeat when independent verification is required. Recheck final changes. Local success alone cannot establish hosted CI or release readiness.

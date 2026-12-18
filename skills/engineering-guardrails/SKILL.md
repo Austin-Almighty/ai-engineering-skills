@@ -12,14 +12,14 @@ description: Audit coding-agent access, preflight a change for conflicts or dupl
 3. Map operations to required file, command, network and service access. Inspect scripts, lifecycle hooks and output locations without executing project code. Protect credentials and sensitive paths. Resolve symlinks, nested repositories and alternative write paths. If needed, isolate work with relevant local changes included. Block only the operation that cannot proceed safely.
 4. Compare documented dependency direction with actual imports, aliases and re-exports. Identify which controls block a write, which detect a violation later, and which are advisory. Check triggers, exclusions and failure propagation. Treat inaccessible runtime permissions as unverified.
 
-For a trusted Git checkout, [preflight.py](scripts/preflight.py) checks explicit targets and optional Python syntax. From the project root, substitute the skill’s actual path and the project’s policy.
+Git status can execute configured filters. Inspect them first and skip execution for untrusted repositories. For a trusted Git checkout, [preflight.py](scripts/preflight.py) checks explicit targets and optional Python syntax. From the project root, substitute the skill’s actual path and the project’s policy.
 
 ```sh
 python3 -I /path/to/engineering-guardrails/scripts/preflight.py --target app/order.py --protect ops
 python3 -I /path/to/engineering-guardrails/scripts/preflight.py --python domain/a.py --python domain/b.py --deny-import infra
 ```
 
-Repeat flags for multiple paths. Exit 1 means overlap or policy violation. Exit 2 means incomplete inspection, including symlinks. Review the JSON before sharing filenames. Path rules compare literal relative paths conservatively across case differences. Similarity flags top-level Python functions identical apart from function name and formatting. Import checks cover absolute static imports only. Use native lint rules for other languages and indirect paths. A successful preflight grants no new access.
+Repeat flags for multiple paths. Exit 1 means overlap, uncertain index state (including assume-unchanged or skip-worktree), or policy violation. Exit 2 means incomplete inspection, including symlinks. Review the JSON before sharing filenames. Path rules compare literal relative paths conservatively across case differences. Similarity flags top-level Python functions identical apart from function name and formatting. Import checks cover absolute static imports only. Use native lint rules for other languages and indirect paths. A successful preflight grants no new access.
 
 When configuring, use the smallest existing project mechanism. Recheck concurrent edits before writing. On disposable fixtures verify a valid case, a violation, an alternate route and the restored control. Test the actual trigger when safe. Report how to undo only this change.
 

@@ -46,6 +46,23 @@ class Guard(unittest.TestCase):
         for name in ('../outside', '/tmp', 'alias/file', '.git/config'):
             self.check(2, '--target', name)
 
+    def test_local_aliases_and_hidden_changes(self):
+        f = self.root / "Mixed"
+        f.touch()
+        self.git("add", "Mixed")
+        self.check(1, "--target", "mixed")
+        self.check(2, "--target", "Mixed/child")
+        self.check(2, "--target", ".GIT/config")
+        self.git("-c", "user.email=test@example.invalid", "-c", "user.name=fixture",
+                 "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "baseline")
+        self.check(0, "--target", "Mixed")
+        self.git("update-index", "--assume-unchanged", "Mixed")
+        f.write_text("preserve")
+        self.check(1, "--target", "Mixed")
+        self.git("update-index", "--no-assume-unchanged", "Mixed")
+        f.unlink()
+        self.check(1, "--target", "Mixed/child")
+
     def test_python(self):
         text = 'raise RuntimeError()\ndef first(x): return x + 1\n'
         (self.root / 'a.py').write_text(text)

@@ -42,6 +42,10 @@ class Probe(unittest.TestCase):
         self.probe(2, '--signal', 'other')
         self.probe(2, '--ran', 'missing test')
 
+    def test_mutant_skipped(self):
+        self.test.write_text("from amount import amount\nprint('ran sum')\nif amount()!=15: print('OK (skipped=1)')")
+        self.probe(2)
+
     def test_invalid(self):
         self.test.write_text("raise RuntimeError()")
         self.probe(2)

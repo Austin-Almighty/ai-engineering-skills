@@ -2,6 +2,7 @@
 import argparse
 import ast
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -18,8 +19,10 @@ def git(*args):
 
 def local(name):
     path = Path(name)
-    if path.is_absolute() or not path.parts or ".." in path.parts or ".git" in path.parts:
+    if path.is_absolute() or not path.parts or ".." in path.parts or ".git" in policy_key(path).parts:
         raise ValueError("expected a relative project path")
+    if any(p.exists() and not p.is_dir() for p in path.parents):
+        raise ValueError(f"file in parent path for {name}")
     for part in [path, *path.parents]:
         if part.is_symlink() or (part != Path(".") and (part / ".git").exists()):
             raise ValueError(f"symlink or nested repository in {name}")
@@ -59,12 +62,20 @@ def main():
     report = {"git": git("status", "--short", "--branch", "-uall").decode(errors="replace").splitlines(),
               "blocked": [], "overlap": [], "similar": []}
     protected = [policy_key(local(p)) for p in args.protect]
+    pending = set()
+    if args.target:
+        # Compare both sides of renames and ignored directory prefixes across filesystems.
+        status = git("status", "--porcelain=v1", "-z", "--ignored=matching", "-uall", "--no-renames")
+        pending.update(policy_key(Path(os.fsdecode(row[3:]))) for row in status.split(b"\0") if row)
+        for row in git("ls-files", "-v", "-z").split(b"\0"):
+            if row and (row[:1].islower() or row[:1] == b"S"):
+                pending.add(policy_key(Path(os.fsdecode(row[2:]))))
     for name in args.target:
         path = local(name)
         key = policy_key(path)
         if any(key.is_relative_to(p) or p.is_relative_to(key) for p in protected):
             report["blocked"].append(name)
-        if git("status", "--porcelain=v1", "--ignored", "-uall", "--", str(path)):
+        if any(key.is_relative_to(p) or p.is_relative_to(key) for p in pending):
             report["overlap"].append(name)
 
     functions = {}
